@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 import azure.functions as func
 import boto3
 from boto3.dynamodb.conditions import Attr
+from botocore.config import Config
 
 from auth import AuthError, validate
 
@@ -24,7 +25,14 @@ TABLE = os.environ.get("NOTES_TABLE", "")
 MAX_BYTES = 5 * 1024 * 1024
 ALLOWED = ("application/pdf", "text/plain", "text/markdown", "image/png", "image/jpeg")
 
-s3 = boto3.client("s3", region_name=REGION)
+# Regional endpoint: presigned URLs signed for the global s3.amazonaws.com host
+# get redirected to the regional host and then fail with SignatureDoesNotMatch.
+s3 = boto3.client(
+    "s3",
+    region_name=REGION,
+    endpoint_url=f"https://s3.{REGION}.amazonaws.com",
+    config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
+)
 table = boto3.resource("dynamodb", region_name=REGION).Table(TABLE)
 
 

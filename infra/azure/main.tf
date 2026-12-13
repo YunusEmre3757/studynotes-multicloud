@@ -57,6 +57,11 @@ resource "azurerm_static_web_app" "web" {
   location            = var.swa_location
   sku_tier            = "Free"
   sku_size            = "Free"
+
+  # Set by the deploy action when it uploads the site; not managed here.
+  lifecycle {
+    ignore_changes = [repository_url, repository_branch]
+  }
 }
 
 # ---------------- Microsoft Entra ID app registration ----------------

@@ -374,4 +374,4 @@ Everything scales to zero; there are no VMs, NAT gateways, clusters or provision
 
 | Member | Contribution |
 |---|---|
-| **Yunus Emre** | Everything: architecture, application code (front end, API, Lambda), Terraform for both clouds, CI/CD with OIDC, README and demo video. Built with the help of an AI coding assistant (Claude Code). |
+| **Yunus Emre** | Everything: architecture, application code (front end, API, Lambda), Terraform for both clouds, CI/CD with OIDC, README and demo video. |

@@ -5,7 +5,7 @@ Each upload goes to a private bucket, where an event-triggered function processe
 
 The app is deliberately small; the focus of the project is the cloud architecture.
 
-- **Live app:** _URL added after deploy_
+- **Live app:** https://jolly-field-0a2c4cc0f.6.azurestaticapps.net (sign-in limited to the project's Entra tenant)
 - **Demo video:** _link added after recording_
 
 ## Architecture
@@ -94,7 +94,9 @@ infra/azure/         Static Web App, Functions, Key Vault, Entra app, App Insigh
 - **Merge to `main`** (`deploy.yml`): `terraform apply` for AWS and then Azure; deploy the Function App (remote build); generate `config.js` from Terraform outputs; deploy the Static Web App; run a smoke test against `/api/health`.
 - **Manual** (`destroy.yml`): `terraform destroy` for both app stacks.
 
-Cloud access uses **OIDC** only: the Entra app `github-studynotes-ci` has federated credentials for `main` and for pull requests, and the AWS IAM role `github-studynotes-ci` trusts GitHub's OIDC provider for this repository. The repository contains no cloud credentials. The GitHub repository *variables* are identifiers, not secrets. Even the Static Web Apps deployment token is fetched at run time with `az` and masked.
+Examples in this repository: [PR #1](../../pull/1) (sign-in fix) and [PR #2](../../pull/2) (download fix). On each, the checks and the plan ran on the pull request, the plan summary was posted as a comment ("No changes" on both clouds), and the merge triggered the deploy.
+
+Cloud access uses **OIDC** only: the Entra app `github-studynotes-ci` has federated credentials for `main` and for pull requests, and the AWS IAM role `github-studynotes-ci` trusts GitHub's OIDC provider for this repository. GitHub sends the *immutable* subject format for this repository (`repo:owner@<id>/name@<id>:...`), so both the immutable and the classic formats are trusted. The repository contains no cloud credentials. The GitHub repository *variables* are identifiers, not secrets. Even the Static Web Apps deployment token is fetched at run time with `az` and masked.
 
 ## How to deploy
 
@@ -139,7 +141,8 @@ with `TF_VAR_*` values in a local `terraform.tfvars` (git-ignored). Apply `infra
 | Item | Why it is not in Terraform |
 |---|---|
 | Azure subscription, AWS account, GitHub repository | They must exist before any Terraform can run. |
-| The **bootstrap stack is applied from a laptop**, not CI | It creates the CI identities and the state storage that the pipeline needs to start: a chicken-and-egg problem. It is still Terraform code, and its state was migrated to the remote backend afterwards. |
+| The **bootstrap stack is applied from a laptop**, not CI | It creates the CI identities and the state storage that the pipeline needs to start: a chicken-and-egg problem. It is still Terraform code, and its state was migrated to the remote backend afterwards. The Azure part was applied first (`-target`), and the AWS part followed once the AWS account was ready. |
+| First apply of the app stacks from a laptop | Done once, for faster debugging, with the same code and the same remote state. Every change after that went through the pipeline: PR, plan, merge, apply. |
 | GitHub repository variables (`gh variable set`) | Configuration of GitHub itself, not a cloud resource. The values come from the bootstrap outputs. |
 | Google Analytics 4 property | GA4 is not on Azure or AWS, and the Terraform GA provider needs a separate Google Cloud project. Only the measurement id (public) is used. |
 
@@ -153,7 +156,7 @@ with `TF_VAR_*` values in a local `terraform.tfvars` (git-ignored). Apply `infra
 
 ## Cost
 
-Budget alerts of **USD 5 per month** were created on both accounts by Terraform (`infra/bootstrap`) before anything else, with alerts at 80 % actual and 100 % forecasted.
+Budget alerts of **USD 5 per month** were created on both accounts by Terraform (`infra/bootstrap`) in the first apply on each account, before any application resource, with alerts at 80 % actual and 100 % forecasted.
 
 | Service | Pricing used | Expected monthly cost |
 |---|---|---|
@@ -167,7 +170,22 @@ Budget alerts of **USD 5 per month** were created on both accounts by Terraform 
 | DynamoDB on-demand | free tier of 25 GB | $0 |
 | **Total** | | **≈ $0, under $1 in the worst case** |
 
-Screenshot of the actual cost: _(docs/cost-azure.png, docs/cost-aws.png)_
+Actual cost (Azure Cost Management and AWS Billing):
+
+![Azure cost](docs/cost-azure.png)
+
+![AWS cost](docs/cost-aws.png)
+
+## Problems met and how they were solved
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `RequestDisallowedByAzure` creating storage | West Europe does not accept new Free Trial customers | Azure resources moved to North Europe; the Static Web App to East US 2 (served from the global edge anyway) |
+| AWS sign-in refused in eu-central-1 | The AWS account is set up for eu-north-1 | AWS stack moved to eu-north-1 (Stockholm) |
+| `Not authorized to perform sts:AssumeRoleWithWebIdentity` in CI | GitHub uses the immutable OIDC subject for this repository | Trust both subject formats on AWS and Azure |
+| Sign-in popup showed the app again and never finished | The app loaded inside the MSAL popup and consumed the response | Switched to the redirect flow (PR #1) |
+| Download returned `SignatureDoesNotMatch` | Presigned URLs were signed for the global S3 host, then redirected to the regional host | S3 client uses the regional endpoint with SigV4 (PR #2) |
+| Perpetual Terraform diff | The Entra identifier URI and the SWA repository fields are set outside the main resource | `lifecycle { ignore_changes }` on those fields |
 
 ## What I would improve
 

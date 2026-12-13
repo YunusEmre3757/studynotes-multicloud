@@ -1,11 +1,4 @@
-# 📚 StudyNotes: multi-cloud study notes sharing
-
-[![Deploy](https://github.com/YunusEmre3757/studynotes-multicloud/actions/workflows/deploy.yml/badge.svg)](https://github.com/YunusEmre3757/studynotes-multicloud/actions/workflows/deploy.yml)
-[![PR checks](https://github.com/YunusEmre3757/studynotes-multicloud/actions/workflows/pr.yml/badge.svg)](https://github.com/YunusEmre3757/studynotes-multicloud/actions/workflows/pr.yml)
-![Azure](https://img.shields.io/badge/Azure-front%20end%20%C2%B7%20API%20%C2%B7%20secrets-0078D4?logo=microsoftazure&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-storage%20%C2%B7%20function%20%C2%B7%20database-FF9900?logo=amazonwebservices&logoColor=white)
-![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
-![Cost](https://img.shields.io/badge/cost-%E2%89%88%20%240-2ea44f)
+# StudyNotes: multi-cloud study notes sharing
 
 Students sign in with **Microsoft Entra ID**, upload course notes (PDF, text, images), and download notes shared by classmates.
 Every upload lands in a **private bucket on AWS**. The upload **event triggers a function** that reads the file, counts the pages or words, and marks the note as processed in the database.
@@ -14,30 +7,30 @@ The app is deliberately small; the focus of the project is the **cloud architect
 
 | | |
 |---|---|
-| 🌐 **Live app** | https://jolly-field-0a2c4cc0f.6.azurestaticapps.net (sign-in limited to the project's Entra tenant) |
-| 🎬 **Demo video** | _link added after recording_ |
-| 🔁 **Pipeline examples** | [PR #1](../../pull/1) · [PR #2](../../pull/2) · [PR #3](../../pull/3): plan on the PR, deploy on merge |
-| 👤 **Author** | Yunus Emre (individual project) |
+| **Live app** | https://jolly-field-0a2c4cc0f.6.azurestaticapps.net (sign-in limited to the project's Entra tenant) |
+| **Demo video** | _link added after recording_ |
+| **Pipeline examples** | [PR #1](../../pull/1) · [PR #2](../../pull/2) · [PR #3](../../pull/3): plan on the PR, deploy on merge |
+| **Author** | Yunus Emre (individual project) |
 
 ## Contents
 
-1. [Requirement checklist](#-requirement-checklist)
-2. [Architecture](#-architecture)
-3. [Which component runs on which cloud, and why](#-which-component-runs-on-which-cloud-and-why)
-4. [Security and secrets](#-security-and-secrets)
-5. [Application details](#-application-details)
-6. [Infrastructure as code](#-infrastructure-as-code)
-7. [CI/CD](#-cicd)
-8. [How to deploy](#-how-to-deploy)
-9. [Created by hand](#-created-by-hand-and-why)
-10. [Cost](#-cost)
-11. [Problems met and how they were solved](#-problems-met-and-how-they-were-solved)
-12. [What I would improve](#-what-i-would-improve)
-13. [Contribution](#-contribution)
+1. [Requirement checklist](#requirement-checklist)
+2. [Architecture](#architecture)
+3. [Which component runs on which cloud, and why](#which-component-runs-on-which-cloud-and-why)
+4. [Security and secrets](#security-and-secrets)
+5. [Application details](#application-details)
+6. [Infrastructure as code](#infrastructure-as-code)
+7. [CI/CD](#cicd)
+8. [How to deploy](#how-to-deploy)
+9. [Created by hand](#created-by-hand-and-why)
+10. [Cost](#cost)
+11. [Problems met and how they were solved](#problems-met-and-how-they-were-solved)
+12. [What I would improve](#what-i-would-improve)
+13. [Contribution](#contribution)
 
 ---
 
-## ✅ Requirement checklist
+## Requirement checklist
 
 | # | Requirement | How it is met | Where |
 |:-:|---|---|---|
@@ -56,7 +49,7 @@ The app is deliberately small; the focus of the project is the **cloud architect
 
 ---
 
-## 🏗 Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -130,7 +123,7 @@ sequenceDiagram
 
 ---
 
-## ☁ Which component runs on which cloud, and why
+## Which component runs on which cloud, and why
 
 | Component | Cloud | Service · resource name | Why here |
 |---|:-:|---|---|
@@ -158,7 +151,7 @@ sequenceDiagram
 
 ---
 
-## 🔐 Security and secrets
+## Security and secrets
 
 | Secret / credential | Stored in | Who can read it | How it is used |
 |---|---|---|---|
@@ -177,7 +170,7 @@ Other measures:
 
 ---
 
-## 🧩 Application details
+## Application details
 
 ### API endpoints (Azure Functions)
 
@@ -210,7 +203,7 @@ Other measures:
 
 ---
 
-## 🧱 Infrastructure as code
+## Infrastructure as code
 
 All resources on both clouds are created with **Terraform**. Every stack keeps its state in the same Azure Storage container (`tfstate`) under its own key.
 
@@ -237,7 +230,7 @@ The Azure stack reads the AWS stack's outputs (bucket, table, key) through `terr
 
 ---
 
-## 🚀 CI/CD
+## CI/CD
 
 | Workflow | Trigger | Steps |
 |---|---|---|
@@ -274,7 +267,7 @@ GitHub sends the **immutable** subject format for this repository (`repo:owner@<
 
 ---
 
-## 🛠 How to deploy
+## How to deploy
 
 **Prerequisites:** Terraform ≥ 1.6, Azure CLI, AWS CLI v2, GitHub CLI, an Azure subscription and an AWS account.
 
@@ -309,7 +302,7 @@ terraform init -backend-config=resource_group_name=<TFSTATE_RG> -backend-config=
 
 ---
 
-## ✋ Created by hand, and why
+## Created by hand, and why
 
 | Item | Why it is not done by the pipeline |
 |---|---|
@@ -321,7 +314,7 @@ terraform init -backend-config=resource_group_name=<TFSTATE_RG> -backend-config=
 
 ---
 
-## 💰 Cost
+## Cost
 
 Budget alerts of **USD 5 per month** were created by Terraform on **both** accounts, in the first apply on each account and before any application resource.
 
@@ -352,7 +345,7 @@ Everything scales to zero; there are no VMs, NAT gateways, clusters or provision
 
 ---
 
-## 🐞 Problems met and how they were solved
+## Problems met and how they were solved
 
 | Problem | Cause | Fix |
 |---|---|---|
@@ -365,7 +358,7 @@ Everything scales to zero; there are no VMs, NAT gateways, clusters or provision
 
 ---
 
-## 🔭 What I would improve
+## What I would improve
 
 | Idea | Benefit |
 |---|---|
@@ -377,7 +370,7 @@ Everything scales to zero; there are no VMs, NAT gateways, clusters or provision
 
 ---
 
-## 👤 Contribution
+## Contribution
 
 | Member | Contribution |
 |---|---|

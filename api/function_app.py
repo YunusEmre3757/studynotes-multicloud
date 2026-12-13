@@ -18,7 +18,7 @@ from auth import AuthError, validate
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
-REGION = os.environ.get("AWS_REGION", "eu-central-1")
+REGION = os.environ.get("AWS_REGION", "eu-north-1")
 BUCKET = os.environ.get("NOTES_BUCKET", "")
 TABLE = os.environ.get("NOTES_TABLE", "")
 MAX_BYTES = 5 * 1024 * 1024

@@ -88,6 +88,11 @@ resource "azuread_application" "app" {
       "http://localhost:5500/",
     ]
   }
+
+  # The api://<client-id> URI is managed by azuread_application_identifier_uri below.
+  lifecycle {
+    ignore_changes = [identifier_uris]
+  }
 }
 
 resource "azuread_application_identifier_uri" "app" {

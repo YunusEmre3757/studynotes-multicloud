@@ -8,7 +8,7 @@ The app is deliberately small; the focus of the project is the **cloud architect
 | | |
 |---|---|
 | **Live app** | https://jolly-field-0a2c4cc0f.6.azurestaticapps.net (sign-in limited to the project's Entra tenant) |
-| **Demo video** | _link added after recording_ |
+| **Demo video** | submitted separately with the assignment |
 | **Pipeline examples** | [PR #1](../../pull/1) · [PR #2](../../pull/2) · [PR #4](../../pull/4): plan on the PR, deploy on merge |
 | **Author** | Yunus Emre (individual project) |
 

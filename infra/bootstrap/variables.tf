@@ -15,7 +15,7 @@ variable "alert_email" {
 
 variable "azure_location" {
   type    = string
-  default = "westeurope"
+  default = "northeurope"
 }
 
 variable "aws_region" {

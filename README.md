@@ -72,6 +72,8 @@ flowchart LR
 | Database | AWS | DynamoDB on-demand | Serverless, free tier 25 GB, no idle cost. It sits next to the Lambda that updates it. |
 | Analytics | Google | GA4 | Required by the brief. |
 
+**Regions:** Azure resources are in North Europe and AWS resources are in eu-central-1 (Frankfurt). The Static Web App resource is registered in East US 2. The Free plan is offered in only a few regions, and West Europe does not accept new Free Trial customers. This does not affect users, because Static Web Apps serves content from its global edge network.
+
 **How the two clouds talk to each other:** the Azure Function calls the AWS S3 and DynamoDB APIs (boto3) with a least-privilege IAM user, whose key is stored in Azure Key Vault. The Azure Terraform stack reads the outputs of the AWS stack through `terraform_remote_state` and writes the key into Key Vault, so the key is never handled by hand.
 
 ## Repository layout

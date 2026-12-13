@@ -339,7 +339,9 @@ Everything scales to zero; there are no VMs, NAT gateways, clusters or provision
 
 ### Actual cost
 
-| Azure Cost Management | AWS Billing |
+Month-to-date spend on the day of the demo: **$0.00 of the $5.00 budget on both clouds** (Azure Cost Management budget and AWS Billing budget).
+
+| Azure budget `studynotes-monthly-5usd` | AWS budget `studynotes-monthly-5usd` |
 |:-:|:-:|
 | ![Azure cost](docs/cost-azure.png) | ![AWS cost](docs/cost-aws.png) |
 

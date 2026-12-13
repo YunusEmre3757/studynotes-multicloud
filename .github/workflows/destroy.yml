@@ -37,7 +37,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: eu-central-1
+          aws-region: eu-north-1
       - name: Destroy Azure stack (reads AWS state, so it goes first)
         working-directory: infra/azure
         run: |

@@ -30,7 +30,9 @@ async function getToken() {
   try {
     return (await msal.acquireTokenSilent({ ...loginRequest, account })).accessToken;
   } catch {
-    return (await msal.acquireTokenPopup(loginRequest)).accessToken;
+    // Session expired or consent needed: go through the sign-in page again.
+    await msal.acquireTokenRedirect({ ...loginRequest, account });
+    throw new Error("redirecting to sign-in");
   }
 }
 
@@ -92,14 +94,10 @@ async function loadNotes() {
   }
 }
 
-$("login-btn").onclick = async () => {
-  const result = await msal.loginPopup(loginRequest);
-  msal.setActiveAccount(result.account);
-  gtag("event", "login", { method: "entra_id" });
-  showSignedIn(result.account);
-};
+// Redirect flow: the whole page goes to the Entra sign-in page and comes back.
+$("login-btn").onclick = () => msal.loginRedirect(loginRequest);
 
-$("logout-btn").onclick = () => msal.logoutPopup().then(() => showSignedIn(null));
+$("logout-btn").onclick = () => msal.logoutRedirect({ postLogoutRedirectUri: window.location.origin + "/" });
 
 $("upload-form").onsubmit = async (e) => {
   e.preventDefault();
@@ -144,4 +142,15 @@ $("notes").onclick = async (e) => {
   }
 };
 
-msal.handleRedirectPromise().then(() => showSignedIn(msal.getAllAccounts()[0] || null));
+// On every page load: finish a sign-in that just came back from Entra ID, if any.
+msal.handleRedirectPromise()
+  .then((result) => {
+    if (result && result.account) {
+      msal.setActiveAccount(result.account);
+      gtag("event", "login", { method: "entra_id" });
+    }
+    showSignedIn(msal.getActiveAccount() || msal.getAllAccounts()[0] || null);
+  })
+  .catch((err) => {
+    $("signed-out").insertAdjacentHTML("beforeend", `<p class="msg">Sign-in error: ${escapeHtml(err.message)}</p>`);
+  });

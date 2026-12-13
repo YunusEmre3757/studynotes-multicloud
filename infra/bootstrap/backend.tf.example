@@ -1,0 +1,12 @@
+# After the first `terraform apply` (local state), copy this file to backend.tf,
+# put in the storage account name from `terraform output tfstate_storage_account`,
+# and run `terraform init -migrate-state` to move this stack's state to Azure.
+terraform {
+  backend "azurerm" {
+    resource_group_name  = "rg-studynotes-tfstate"
+    storage_account_name = "<tfstate_storage_account>"
+    container_name       = "tfstate"
+    key                  = "bootstrap.tfstate"
+    use_azuread_auth     = true
+  }
+}

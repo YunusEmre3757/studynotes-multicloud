@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyNotes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.39.0/lib/msal-browser.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">StudyNotes <span>share course notes with classmates</span></div>
+    <div id="user-box">
+      <span id="user-name"></span>
+      <button id="login-btn">Sign in with Microsoft</button>
+      <button id="logout-btn" class="secondary" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="signed-out" class="card">
+      <h2>Welcome</h2>
+      <p>Sign in with your Microsoft Entra ID account to upload and download study notes.</p>
+    </section>
+
+    <section id="app" hidden>
+      <form id="upload-form" class="card">
+        <h2>Upload a note</h2>
+        <div class="row">
+          <label>Title <input name="title" required maxlength="120" placeholder="Week 3 - Normal forms"></label>
+          <label>Course <input name="course" required maxlength="20" placeholder="CSE-305"></label>
+        </div>
+        <label>File (PDF, TXT, MD, PNG, JPG, max 5 MB)
+          <input name="file" type="file" required accept=".pdf,.txt,.md,.png,.jpg,.jpeg">
+        </label>
+        <button type="submit">Upload</button>
+        <p id="upload-msg" class="msg"></p>
+      </form>
+
+      <section class="card">
+        <div class="list-head">
+          <h2>Notes</h2>
+          <form id="filter-form">
+            <input name="course" placeholder="Filter by course">
+            <button class="secondary">Filter</button>
+          </form>
+        </div>
+        <table>
+          <thead><tr><th>Title</th><th>Course</th><th>Owner</th><th>Status</th><th>Details</th><th></th></tr></thead>
+          <tbody id="notes"></tbody>
+        </table>
+        <p id="list-msg" class="msg"></p>
+      </section>
+    </section>
+  </main>
+
+  <footer>Front end and API on Azure &middot; files, database and processing function on AWS</footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+*.tfplan
+backend_override.tf
+build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.python_packages/
+local.settings.json
+
+# Front end config generated at deploy time
+frontend/config.js
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.zip

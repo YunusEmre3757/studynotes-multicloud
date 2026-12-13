@@ -1,0 +1,84 @@
+name: PR checks and terraform plan
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write      # OIDC tokens for Azure and AWS
+  contents: read
+  pull-requests: write # plan summary as a PR comment
+
+env:
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+  TF_VAR_azure_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_tfstate_resource_group: ${{ vars.TFSTATE_RG }}
+  TF_VAR_tfstate_storage_account: ${{ vars.TFSTATE_SA }}
+  TF_VAR_ci_object_id: ${{ vars.CI_OBJECT_ID }}
+  TF_VAR_admin_object_id: ${{ vars.ADMIN_OBJECT_ID }}
+  BACKEND_ARGS: >-
+    -backend-config=resource_group_name=${{ vars.TFSTATE_RG }}
+    -backend-config=storage_account_name=${{ vars.TFSTATE_SA }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Python syntax and imports
+        run: |
+          pip install -q -r api/requirements.txt
+          python -m py_compile api/*.py lambda/*.py
+          cd api && ENTRA_TENANT_ID=x ENTRA_CLIENT_ID=y NOTES_TABLE=t python -c "import function_app"
+      - name: JavaScript syntax
+        run: node --check frontend/app.js
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform format
+        run: terraform fmt -check -recursive infra
+
+  plan:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: Plan AWS stack
+        working-directory: infra/aws
+        run: |
+          terraform init -input=false $BACKEND_ARGS
+          terraform validate
+          terraform plan -input=false -no-color -lock=false | tee plan.txt
+
+      - name: Plan Azure stack
+        working-directory: infra/azure
+        run: |
+          terraform init -input=false $BACKEND_ARGS
+          terraform validate
+          terraform plan -input=false -no-color -lock=false | tee plan.txt
+
+      - name: Comment plan summary on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "### Terraform plan"
+            echo "**AWS:** $(grep -E '^(Plan:|No changes)' infra/aws/plan.txt)"
+            echo "**Azure:** $(grep -E '^(Plan:|No changes)' infra/azure/plan.txt)"
+            echo
+            echo "Full output is in the workflow logs."
+          } > summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment ${{ github.event.pull_request.number }} --body-file summary.md

@@ -9,7 +9,7 @@ The app is deliberately small; the focus of the project is the **cloud architect
 |---|---|
 | **Live app** | https://jolly-field-0a2c4cc0f.6.azurestaticapps.net (sign-in limited to the project's Entra tenant) |
 | **Demo video** | _link added after recording_ |
-| **Pipeline examples** | [PR #1](../../pull/1) · [PR #2](../../pull/2) · [PR #3](../../pull/3): plan on the PR, deploy on merge |
+| **Pipeline examples** | [PR #1](../../pull/1) · [PR #2](../../pull/2) · [PR #4](../../pull/4): plan on the PR, deploy on merge |
 | **Author** | Yunus Emre (individual project) |
 
 ## Contents
@@ -263,7 +263,7 @@ GitHub sends the **immutable** subject format for this repository (`repo:owner@<
 |---|---|---|---|
 | [#1](../../pull/1) | Sign-in: popup → redirect flow; ignore SWA repository fields | AWS: no changes · Azure: no changes | Deploy ✅ |
 | [#2](../../pull/2) | Downloads: presigned URLs signed for the regional S3 endpoint | AWS: no changes · Azure: no changes | Deploy ✅ |
-| [#3](../../pull/3) | This README | AWS: no changes · Azure: no changes | merged live in the demo video |
+| [#4](../../pull/4) | This README | AWS: no changes · Azure: no changes | merged live in the demo video |
 
 ---
 

@@ -8,6 +8,12 @@ variable "github_repo" {
   default     = "YunusEmre3757/studynotes-multicloud"
 }
 
+variable "github_repo_immutable" {
+  description = "owner@id/name@id, from GET /repos/{repo}/actions/oidc/customization/sub"
+  type        = string
+  default     = "YunusEmre3757@201732627/studynotes-multicloud@1494964732"
+}
+
 variable "alert_email" {
   description = "Where budget alerts are sent (kept in terraform.tfvars, not committed)"
   type        = string

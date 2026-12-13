@@ -82,10 +82,18 @@ resource "azuread_service_principal" "github" {
 }
 
 locals {
-  oidc_subjects = {
-    main = "repo:${var.github_repo}:ref:refs/heads/main"
-    pr   = "repo:${var.github_repo}:pull_request"
+  # GitHub sends the immutable subject format (owner@id/repo@id) for this repository;
+  # the classic format is kept too in case the repository setting changes.
+  oidc_prefixes = {
+    classic   = "repo:${var.github_repo}"
+    immutable = "repo:${var.github_repo_immutable}"
   }
+  oidc_subjects = merge([
+    for k, p in local.oidc_prefixes : {
+      "main-${k}" = "${p}:ref:refs/heads/main"
+      "pr-${k}"   = "${p}:pull_request"
+    }
+  ]...)
 }
 
 resource "azuread_application_federated_identity_credential" "github" {
@@ -149,7 +157,7 @@ data "aws_iam_policy_document" "github_trust" {
     condition {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:*"]
+      values   = [for p in values(local.oidc_prefixes) : "${p}:*"]
     }
   }
 }
